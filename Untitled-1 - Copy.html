@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DP IT CAMPUS BOLAPE - Admin Dashboard</title>
+    <!-- Tailwind CSS for high-end UI design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-tr from-red-600 to-amber-500 p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="flex justify-center mb-6">
+                <div class="bg-red-600 text-white font-bold p-3 rounded-xl text-2xl tracking-wider shadow-md">DP</div>
+            </div>
+            <h2 class="text-xl font-bold text-center text-gray-800 mb-2">DP IT CAMPUS BOLAPE</h2>
+            <p class="text-center text-gray-500 text-sm mb-6">පද්ධතියට ඇතුළු වීමට සුදුසු අංශය තෝරන්න</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button onclick="switchLoginRole('admin')" id="role-admin-btn" class="py-3 rounded-xl font-semibold border-2 border-red-600 bg-red-600 text-white transition-all flex flex-col items-center gap-1 shadow-sm">
+                    <i data-lucide="shield-check"></i> Admin Portal
+                </button>
+                <button onclick="switchLoginRole('student')" id="role-student-btn" class="py-3 rounded-xl font-semibold border-2 border-gray-200 text-gray-600 hover:border-red-600 transition-all flex flex-col items-center gap-1">
+                    <i data-lucide="graduation-cap"></i> Student Portal
+                </button>
+            </div>
+
+            <!-- Admin Form -->
+            <div id="admin-login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Admin Username</label>
+                    <input type="text" id="admin-username" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none" placeholder="Nenasala Bolape">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="admin-password" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none" placeholder="••••••••">
+                </div>
+                <button onclick="handleAdminLogin()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold p-3 rounded-xl transition-all shadow-md mt-2">Login as Admin</button>
+            </div>
+
+            <!-- Student Form with Password -->
+            <div id="student-login-form" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Student Name (ඔබේ නම)</label>
+                    <input type="text" id="student-username" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none" placeholder="ඇඩ්මින් ලබාදුන් නම ඇතුලත් කරන්න">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Student Password (රහස් පදය)</label>
+                    <input type="password" id="student-password-input" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none" placeholder="••••••••">
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="handleStudentSession('login')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold p-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-5 h-5"></i> Session Login
+                    </button>
+                    <button onclick="handleStudentSession('logout')" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold p-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                        <i data-lucide="log-out" class="w-5 h-5"></i> Session Logout
+                    </button>
+                </div>
+            </div>
+            <p id="login-error" class="text-red-600 text-sm font-medium text-center mt-4 hidden"></p>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD FRAME (ADMIN) -->
+    <div id="dashboard-layout" class="min-h-screen flex hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col justify-between hidden md:flex">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="bg-red-600 text-white font-bold p-2 rounded-lg text-lg">DP</div>
+                    <div>
+                        <h1 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Campus</h1>
+                        <p class="text-sm font-bold text-gray-800">DP IT CAMPUS</p>
+                    </div>
+                </div>
+                <nav class="space-y-1">
+                    <a href="#" class="flex items-center gap-3 px-4 py-3 text-red-600 bg-red-50 font-semibold rounded-xl transition-all">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+                    </a>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-gray-100">
+                <button onclick="logoutToMain()" class="w-full flex items-center justify-center gap-2 p-3 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all font-medium">
+                    <i data-lucide="power" class="w-5 h-5"></i> Logout System
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            <!-- Top Navigation -->
+            <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 sticky top-0 z-10">
+                <div class="flex items-center gap-4">
+                    <h2 class="text-lg font-bold text-gray-800 hidden md:block">DP IT CAMPUS BOLAPE</h2>
+                    <button onclick="logoutToMain()" class="md:hidden text-gray-600"><i data-lucide="power"></i></button>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-bold text-gray-700 bg-gray-100 px-4 py-2 rounded-full border border-gray-200">
+                        Admin: Nenasala Bolape
+                    </span>
+                </div>
+            </header>
+
+            <!-- Dashboard Analytics & Management Body -->
+            <div class="p-6 max-w-7xl w-full mx-auto space-y-6">
+                
+                <!-- Metrics Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-400 uppercase">Total Students</p>
+                            <h3 id="stat-total-students" class="text-3xl font-bold text-gray-800 mt-1">0</h3>
+                        </div>
+                        <div class="bg-blue-50 text-blue-600 p-4 rounded-xl"><i data-lucide="users" class="w-6 h-6"></i></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-400 uppercase">Active Today</p>
+                            <h3 id="stat-active-today" class="text-3xl font-bold text-emerald-600 mt-1">0</h3>
+                        </div>
+                        <div class="bg-emerald-50 text-emerald-600 p-4 rounded-xl"><i data-lucide="user-check" class="w-6 h-6"></i></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-medium text-gray-400 uppercase">Current Date</p>
+                        <h3 id="live-date" class="text-xl font-bold text-gray-800 mt-2">-- --- ----</h3>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-medium text-gray-400 uppercase">Current Time</p>
+                        <h3 id="live-time" class="text-xl font-bold text-red-600 mt-2">00:00:00 AM</h3>
+                    </div>
+                </div>
+
+                <!-- Registration & Action Blocks -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Add Student Block with Username and Password Creation -->
+                    <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                            <i data-lucide="user-plus" class="text-red-600"></i> නව සිසුවෙකු ඇතුළත් කිරීම
+                        </h3>
+                        <hr class="border-gray-100">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-1">Student Full Name</label>
+                            <input type="text" id="new-student-name" class="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none" placeholder="उदा: Sasintha Dilshan">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-1">Create Password (රහස් පදය)</label>
+                            <input type="text" id="new-student-pass" class="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none" placeholder="සිසුවා සඳහා මුද්‍රාවක් ලබා දෙන්න">
+                        </div>
+                        <button onclick="addNewStudent()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold p-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                            Add to Database
+                        </button>
+                    </div>
+
+                    <!-- Monthly Report & Utilities Block -->
+                    <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm lg:col-span-2 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2 mb-2">
+                                <i data-lucide="file-spreadsheet" class="text-emerald-600"></i> මාසික වාර්තා ලබාගැනීම (Excel Reports)
+                            </h3>
+                            <p class="text-sm text-gray-500 mb-4">සියලුම සිසුන් පද්ධතියට ඇතුළු වූ (Login) සහ පිටවූ (Logout) වේලාවන් ඇතුළත් සම්පූර්ණ ලේඛනය Excel (.csv) ගොනුවක් ලෙස බාගත කරගන්න.</p>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <span class="text-sm font-semibold text-emerald-800">මාස අවසානයේ සිසුන් එකතුව සහ දත්ත ලබාගැනීමට:</span>
+                            <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md flex items-center gap-2 whitespace-nowrap">
+                                <i data-lucide="download" class="w-5 h-5"></i> Export Excel (.CSV)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Log Activity Table -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+                        <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                            <i data-lucide="activity" class="text-amber-500"></i> සජීවී සිසුන්ගේ පැමිණීමේ සටහන (Live Activity Logs)
+                        </h3>
+                        <span class="text-xs bg-red-100 text-red-700 font-bold px-3 py-1 rounded-full animate-pulse">Live</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-600 text-xs font-bold uppercase border-b border-gray-200">
+                                    <th class="p-4">Student Name</th>
+                                    <th class="p-4">Date</th>
+                                    <th class="p-4">Logged In Time</th>
+                                    <th class="p-4">Logged Out Time</th>
+                                    <th class="p-4">Current Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activity-table-body" class="divide-y divide-gray-100 text-sm">
+                                <!-- Dynamic logs -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="no-logs-msg" class="text-center p-8 text-gray-400 hidden">කිසිදු සිසුවෙකු අද දින ලොග් වී නොමැත.</div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT SYSTEM ENGINE -->
+    <script>
+        let students = JSON.parse(localStorage.getItem('dp_students')) || [];
+        let attendanceLogs = JSON.parse(localStorage.getItem('dp_logs')) || [];
+        let currentRole = 'admin';
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+            renderDashboard();
+        });
+
+        function updateLiveClock() {
+            const now = new Date();
+            const optionsDate = { day: 'numeric', month: 'short', year: 'numeric' };
+            const formattedDate = now.toLocaleDateString('en-GB', optionsDate);
+            
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            const formattedTime = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+
+            document.getElementById('live-date').innerText = formattedDate;
+            document.getElementById('live-time').innerText = formattedTime;
+        }
+
+        function switchLoginRole(role) {
+            currentRole = role;
+            const adminBtn = document.getElementById('role-admin-btn');
+            const studentBtn = document.getElementById('role-student-btn');
+            const adminForm = document.getElementById('admin-login-form');
+            const studentForm = document.getElementById('student-login-form');
+            document.getElementById('login-error').classList.add('hidden');
+
+            if (role === 'admin') {
+                adminBtn.className = "py-3 rounded-xl font-semibold border-2 border-red-600 bg-red-600 text-white transition-all flex flex-col items-center gap-1 shadow-sm";
+                studentBtn.className = "py-3 rounded-xl font-semibold border-2 border-gray-200 text-gray-600 hover:border-red-600 transition-all flex flex-col items-center gap-1";
+                adminForm.classList.remove('hidden');
+                studentForm.classList.add('hidden');
+            } else {
+                studentBtn.className = "py-3 rounded-xl font-semibold border-2 border-red-600 bg-red-600 text-white transition-all flex flex-col items-center gap-1 shadow-sm";
+                adminBtn.className = "py-3 rounded-xl font-semibold border-2 border-gray-200 text-gray-600 hover:border-red-600 transition-all flex flex-col items-center gap-1";
+                studentForm.classList.remove('hidden');
+                adminForm.classList.add('hidden');
+            }
+        }
+
+        // Admin Security Check
+        function handleAdminLogin() {
+            const userIn = document.getElementById('admin-username').value.trim();
+            const passIn = document.getElementById('admin-password').value.trim();
+            const errBox = document.getElementById('login-error');
+
+            if (userIn === "Nenasala Bolape" && passIn === "Nenasala18") {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard-layout').classList.remove('hidden');
+                renderDashboard();
+            } else {
+                errBox.innerText = "වැරදි පරිශීලක නාමයක් හෝ මුද්‍රාවක්! නැවත උත්සාහ කරන්න.";
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        // Handle Student Secure Password Sessions
+        function handleStudentSession(actionType) {
+            const studentUsername = document.getElementById('student-username').value.trim();
+            const studentPassword = document.getElementById('student-password-input').value.trim();
+            const errBox = document.getElementById('login-error');
+
+            if (!studentUsername || !studentPassword) {
+                alert("කරුණාකර නම සහ රහස් පදය (Password) ඇතුලත් කරන්න.");
+                return;
+            }
+
+            // Authentication Match Check
+            const student = students.find(s => s.name.toLowerCase() === studentUsername.toLowerCase() && s.password === studentPassword);
+            
+            if (!student) {
+                alert("ඇතුලත් කළ සිසු නම හෝ රහස් පදය වැරදියි! නැවත උත්සාහ කරන්න.");
+                return;
+            }
+
+            const todayStr = document.getElementById('live-date').innerText;
+            const timeStr = document.getElementById('live-time').innerText;
+
+            if (actionType === 'login') {
+                let existingLog = attendanceLogs.find(l => l.studentId == student.id && l.logoutTime === '--:--');
+                if (existingLog) {
+                    alert(`${student.name} දැනටමත් පද්ධතිය තුළ Active වී ඇත.`);
+                    return;
+                }
+
+                attendanceLogs.push({
+                    id: Date.now(),
+                    studentId: student.id,
+                    studentName: student.name,
+                    date: todayStr,
+                    loginTime: timeStr,
+                    logoutTime: '--:--'
+                });
+                alert(`${student.name} සාර්ථකව පන්තියට Log විය!`);
+                // Reset fields
+                document.getElementById('student-username').value = "";
+                document.getElementById('student-password-input').value = "";
+            } else {
+                let activeLog = attendanceLogs.find(l => l.studentId == student.id && l.logoutTime === '--:--');
+                if (!activeLog) {
+                    alert(`${student.name} ලොග් වී නොමැත හෝ දැනටමත් Logout වී ඇත.`);
+                    return;
+                }
+                activeLog.logoutTime = timeStr;
+                alert(`${student.name} සාර්ථකව පන්තියෙන් Logout විය!`);
+                // Reset fields
+                document.getElementById('student-username').value = "";
+                document.getElementById('student-password-input').value = "";
+            }
+
+            localStorage.setItem('dp_logs', JSON.stringify(attendanceLogs));
+            renderDashboard();
+        }
+
+        // Add New Student Records with unique Password via Admin
+        function addNewStudent() {
+            const nameInput = document.getElementById('new-student-name');
+            const passInput = document.getElementById('new-student-pass');
+            const name = nameInput.value.trim();
+            const password = passInput.value.trim();
+
+            if (!name || !password) {
+                alert("කරුණාකර සිසු නම සහ රහස් පදය (Password) දෙකම ඇතුලත් කරන්න.");
+                return;
+            }
+
+            const newStudent = { id: Date.now(), name: name, password: password };
+            students.push(newStudent);
+            localStorage.setItem('dp_students', JSON.stringify(students));
+            
+            nameInput.value = "";
+            passInput.value = "";
+            
+            alert(`සාර්ථකයි! ${name} සිසුවා Password එක සමඟ පද්ධතියට එක් කරන ලදී.`);
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            document.getElementById('stat-total-students').innerText = students.length;
+            const activeToday = attendanceLogs.filter(l => l.logoutTime === '--:--').length;
+            document.getElementById('stat-active-today').innerText = activeToday;
+
+            const tbody = document.getElementById('activity-table-body');
+            const noLogsMsg = document.getElementById('no-logs-msg');
+            tbody.innerHTML = "";
+
+            if (attendanceLogs.length === 0) {
+                noLogsMsg.classList.remove('hidden');
+            } else {
+                noLogsMsg.classList.add('hidden');
+                [...attendanceLogs].reverse().forEach(log => {
+                    const isOnline = log.logoutTime === '--:--';
+                    const badgeClass = isOnline ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600';
+                    const badgeText = isOnline ? 'Active' : 'Logged Out';
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-50/80 transition-all">
+                            <td class="p-4 font-semibold text-gray-800">${log.studentName}</td>
+                            <td class="p-4 text-gray-500">${log.date}</td>
+                            <td class="p-4 font-medium text-emerald-600">${log.loginTime}</td>
+                            <td class="p-4 font-medium ${isOnline ? 'text-gray-400' : 'text-rose-600'}">${log.logoutTime}</td>
+                            <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${badgeText}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+            lucide.createIcons();
+        }
+
+        function logoutToMain() {
+            document.getElementById('dashboard-layout').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function exportToExcel() {
+            if (attendanceLogs.length === 0) {
+                alert("බාගත කිරීමට තරම් දත්ත ලේඛන පද්ධතිය තුළ නොමැත.");
+                return;
+            }
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Student ID,Student Name,Date,Login Time,Logout Time\n";
+            attendanceLogs.forEach(log => {
+                let row = `${log.studentId},"${log.studentName}",${log.date},${log.loginTime},${log.logoutTime}`;
+                csvContent += row + "\n";
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "DP_IT_Campus_Bolape_Monthly_Report.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
